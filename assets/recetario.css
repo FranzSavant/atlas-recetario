@@ -308,3 +308,299 @@ h1, h2, h3 {
 @media (prefers-reduced-motion: reduce) {
   .lista-ing .cant { transition: none; }
 }
+
+/* ============================================================
+   FICHA EN CASCADA — recetas con etapas, cuidados y compras
+   Pensada para leer cómodo en celular y compu: letra grande,
+   casillas grandes y una sección por nivel, escalonadas.
+   ============================================================ */
+
+.hoja-cascada { max-width: 74rem; }
+
+.cascada-portada {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 2.5rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.cascada-titulo h1 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); max-width: 16ch; }
+.sobretitulo { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--tinta-2); }
+.sobretitulo a { color: var(--chile); text-decoration: none; border-bottom: 1px solid var(--linea); }
+.sobretitulo a:hover { border-color: var(--chile); }
+.foto-cascada { margin: 0; }
+.foto-cascada img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: var(--encuadre, 50% 50%);
+  display: block;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(28, 33, 29, 0.18);
+  background: var(--papel-hondo);
+}
+.foto-cascada.tarjeta { aspect-ratio: 4 / 3; }
+.cascada-portada .porciones { margin: 1.25rem 0 0; }
+
+/* navegación pegada arriba: cuatro botones grandes */
+.escalera {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.75rem 0 0.6rem;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(var(--papel) 82%, rgba(241, 242, 235, 0));
+  scrollbar-width: none;
+}
+.escalera::-webkit-scrollbar { display: none; }
+.escalon {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0.55rem 1rem 0.55rem 0.6rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--papel-hondo);
+  color: var(--tinta);
+  text-decoration: none;
+  font-size: 1rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.escalon:hover { border-color: var(--chile); color: var(--chile); }
+.escalon[aria-current="true"] { background: var(--chile); border-color: var(--chile); color: #fff; }
+.escalon-num {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--chile);
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: 1rem;
+  flex: 0 0 auto;
+}
+.escalon[aria-current="true"] .escalon-num { background: #fff; }
+.escalon-corto { display: none; }
+
+/* los niveles: una tarjeta por sección, cada una un paso a la derecha */
+.cascada { display: flex; flex-direction: column; gap: 2rem; margin-top: 1.5rem; }
+.nivel {
+  background: #FBFBF7;
+  border: 1px solid var(--linea);
+  border-top: 4px solid var(--tinta);
+  border-radius: 18px;
+  padding: 1.6rem 1.9rem 1.7rem;
+  box-shadow: 0 12px 28px rgba(28, 33, 29, 0.06);
+  scroll-margin-top: 5rem;
+}
+.nivel-2 { margin-left: 1.75rem; }
+.nivel-3 { margin-left: 3.5rem; }
+.nivel-4 { margin-left: 5.25rem; }
+.nivel-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--linea);
+}
+.nivel-num {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 30, "WONK" 1;
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--chile);
+  flex: 0 0 auto;
+}
+.nivel-cabeza h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.nivel-bajada { margin: 0.25rem 0 0; color: var(--tinta-2); font-size: 0.98rem; }
+
+/* casillas grandes, cómodas para el dedo y la vista */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.5rem 0.45rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.check:hover { background: var(--papel-hondo); }
+.check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  margin: 0;
+}
+.check .caja {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-top: 0.1rem;
+  border: 2px solid var(--tinta-2);
+  border-radius: 7px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.check input:checked + .caja { background: var(--chile); border-color: var(--chile); }
+.check input:checked + .caja::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.85rem;
+  border: solid #fff;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg) translate(-1px, -2px);
+}
+.check input:focus-visible + .caja { outline: 2px solid var(--chile); outline-offset: 3px; }
+.check:has(input:checked) .txt,
+.check:has(input:checked) .paso-txt { color: var(--tinta-2); text-decoration: line-through; text-decoration-color: var(--linea); }
+.check .txt { line-height: 1.45; }
+.check .cant { display: inline-block; min-width: 2.6em; font-weight: 700; }
+.check .unid { color: var(--tinta-2); font-size: 0.92rem; }
+.check .nota { display: block; font-size: 0.88rem; color: var(--tinta-2); font-style: italic; line-height: 1.35; }
+
+/* lista de compras */
+.compras-grupos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2.25rem;
+}
+.grupo-compra h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--chile);
+  border-bottom: 1px solid var(--linea);
+  padding-bottom: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+.lista-compra { list-style: none; margin: 0; padding: 0; }
+.ayuda { margin: 0.85rem 0 0; font-size: 0.95rem; color: var(--tinta-2); }
+.boton-suave {
+  font: inherit;
+  font-size: 0.95rem;
+  margin-top: 0.75rem;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+.boton-suave:hover { border-color: var(--chile); color: var(--chile); }
+
+/* preparación por etapas */
+.progreso { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.9rem; }
+#progreso-texto { font-weight: 600; font-size: 0.98rem; white-space: nowrap; }
+.progreso .barra {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--papel-hondo);
+  border: 1px solid var(--linea);
+  overflow: hidden;
+}
+.progreso .barra i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--chile);
+  transition: width 220ms ease;
+}
+.resumen-corto {
+  margin: 0 0 1.1rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px dashed var(--linea);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.resumen-corto summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }
+.resumen-corto .pasos { margin-top: 0.6rem; }
+.etapas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+.etapa {
+  border: 1px solid var(--linea);
+  border-left: 5px solid var(--chile);
+  border-radius: 12px;
+  padding: 1rem 1.15rem 0.8rem;
+  background: #fff;
+}
+.etapa-cabeza { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.35rem; }
+.etapa-num {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--chile);
+  color: #fff;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.15rem;
+  flex: 0 0 auto;
+}
+.etapa-cabeza h3 { font-size: 1.35rem; }
+.etapa-tiempo {
+  margin-left: auto;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--chile);
+  background: #F6E9E7;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+}
+.subpasos { list-style: none; margin: 0.2rem 0 0; padding: 0; }
+.subpasos .check { padding: 0.4rem 0.25rem; }
+
+/* cuidados y recomendaciones: fichas en dos columnas */
+.tarjetas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.tarjeta-aviso, .tarjeta-tip {
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  background: #fff;
+}
+.tarjeta-aviso { border-left: 5px solid #B4552F; background: #FCF5F1; }
+.tarjeta-tip { border-left: 5px solid #5D7A45; background: #F5F8F1; }
+.tarjeta-aviso h3, .tarjeta-tip h3 { font-size: 1.08rem; margin-bottom: 0.25rem; }
+.tarjeta-aviso p, .tarjeta-tip p { margin: 0; font-size: 0.98rem; line-height: 1.5; }
+
+@media (max-width: 60rem) {
+  .escalera { gap: 0.2rem; }
+  .escalon { padding: 0.45rem 0.4rem; gap: 0.3rem; font-size: 0.84rem; }
+  .escalon-num { width: 1.45rem; height: 1.45rem; font-size: 0.85rem; }
+  .escalon-largo { display: none; }
+  .escalon-corto { display: inline; }
+  .cascada-portada { grid-template-columns: 1fr; gap: 1.25rem; }
+  .foto-cascada { order: -1; }
+  .foto-cascada img, .foto-cascada.tarjeta { aspect-ratio: 4 / 3; }
+  .cascada-titulo h1 { font-size: clamp(2.1rem, 9vw, 3rem); }
+  .nivel, .nivel-2, .nivel-3, .nivel-4 { margin-left: 0; padding: 1.2rem 1.05rem 1.3rem; }
+  .compras-grupos, .tarjetas { grid-template-columns: 1fr; }
+  .progreso { flex-direction: column; align-items: stretch; gap: 0.4rem; }
+  .etapa-tiempo { margin-left: 0; }
+  .hoja-cascada { padding: 1.5rem 1rem 4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escalon, .progreso .barra i, .check .caja { transition: none; }
+}

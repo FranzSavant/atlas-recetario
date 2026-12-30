@@ -35,14 +35,15 @@
         (porGrupo[i.grupo] = porGrupo[i.grupo] || []).push(i);
       });
 
-      var celdas = document.querySelectorAll(".lista-ing .cant");
+      var celdas = document.querySelectorAll(".lista-ing .cant, .cascada .cant[data-idx]");
       var actual = base;
       var MIN = 1, MAX = 24;
 
       function pintar() {
         var factor = actual / base;
         celdas.forEach(function (celda, idx) {
-          var ing = cfg.ingredientes[idx];
+          var i = celda.hasAttribute("data-idx") ? parseInt(celda.getAttribute("data-idx"), 10) : idx;
+          var ing = cfg.ingredientes[i];
           if (!ing) return;
           if (ing.cantidad === null || ing.cantidad === undefined) {
             celda.textContent = "";
@@ -90,5 +91,72 @@
       if (vacio) vacio.hidden = visibles !== 0;
     };
     buscador.addEventListener("input", filtrar);
+  }
+})();
+
+// ---- ficha en cascada: marcas que se guardan, avance de la receta y navegación
+(function () {
+  "use strict";
+  var marcas = document.querySelectorAll("input[data-marca]");
+  if (!marcas.length) return;
+
+  function llave(id) { return "recetario:" + location.pathname + ":" + id; }
+  function guardar(input) {
+    try {
+      if (input.checked) localStorage.setItem(llave(input.id), "1");
+      else localStorage.removeItem(llave(input.id));
+    } catch (e) { /* modo privado: se pierde al cerrar, no rompe */ }
+  }
+
+  var pasos = document.querySelectorAll('input[data-marca="etapa"]');
+  var texto = document.getElementById("progreso-texto");
+  var barra = document.getElementById("progreso-barra");
+  var medidor = document.querySelector(".progreso .barra");
+
+  function actualizar() {
+    if (!pasos.length || !texto) return;
+    var hechos = 0;
+    pasos.forEach(function (p) { if (p.checked) hechos++; });
+    texto.textContent = hechos + " de " + pasos.length + " pasos hechos";
+    if (barra) barra.style.width = Math.round((hechos / pasos.length) * 100) + "%";
+    if (medidor) medidor.setAttribute("aria-valuenow", String(hechos));
+  }
+
+  marcas.forEach(function (input) {
+    try { if (localStorage.getItem(llave(input.id)) === "1") input.checked = true; } catch (e) {}
+    input.addEventListener("change", function () { guardar(input); actualizar(); });
+  });
+
+  document.querySelectorAll("[data-limpiar]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var marca = btn.getAttribute("data-limpiar");
+      document.querySelectorAll('input[data-marca="' + marca + '"]').forEach(function (input) {
+        input.checked = false;
+        guardar(input);
+      });
+      actualizar();
+    });
+  });
+
+  actualizar();
+
+  var enlaces = Array.prototype.slice.call(document.querySelectorAll(".escalera .escalon"));
+  if (enlaces.length && "IntersectionObserver" in window) {
+    var secciones = enlaces
+      .map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); })
+      .filter(Boolean);
+    var activar = function (id) {
+      enlaces.forEach(function (a) {
+        a.setAttribute("aria-current", a.getAttribute("href") === "#" + id ? "true" : "false");
+      });
+    };
+    var obs = new IntersectionObserver(function (entradas) {
+      var visibles = entradas.filter(function (x) { return x.isIntersecting; });
+      if (!visibles.length) return;
+      visibles.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+      activar(visibles[0].target.id);
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    secciones.forEach(function (s) { obs.observe(s); });
+    activar(secciones[0].id);
   }
 })();
