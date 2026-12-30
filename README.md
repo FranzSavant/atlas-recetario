@@ -21,6 +21,17 @@ Dos cosas que se respetan siempre:
 1. **La receta original no se reescribe.** El bloque *Receta original* de cada nota conserva lo que dijo el autor, con su transcripción intacta.
 2. **Lo que no escala linealmente, se avisa.** El huevo para empanar, la sal, las especias fuertes: se ajustan a mano y se explica en la nota del ingrediente.
 
+## Fichas en cascada
+
+Cuando la nota trae las secciones opcionales `## Preparación por etapas`,
+`## Cuidados y riesgos` y `## Recomendaciones adicionales`, la ficha se genera
+como una **cascada** de cuatro niveles: lista de compras, preparación por etapas,
+cuidados y recomendaciones. Cada nivel tiene casillas grandes que se guardan en
+el dispositivo y la preparación muestra una barra de avance.
+
+Sin esas secciones, la ficha sale con el diseño editorial clásico (ingredientes
++ pasos). La nota del vault sigue siendo la única fuente de verdad.
+
 ## Las fotos
 
 Cada receta tiene foto, y el orden de fuentes es estricto:
